@@ -1,0 +1,11 @@
+target/
+.git/
+.github/
+.claude/
+.agents/
+.env
+.env.*
+*.sqlite
+*.sqlite-*
+Dockerfile
+compose.yaml
