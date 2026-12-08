@@ -23,7 +23,8 @@ install -m 644 "$SRC/loco-turso-todo-update.service" /etc/systemd/system/
 install -m 644 "$SRC/loco-turso-todo-update.timer" /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable --now loco-turso-todo-update.timer
-systemctl start loco-turso-todo-update.service
+systemctl start loco-turso-todo-update.service \
+  || echo "First update failed (no image published yet?). The timer retries every 2 minutes."
 
 echo "Installed. App: http://$(hostname -I | awk '{print $1}'):5150/todos"
 echo "Logs: journalctl -u loco-turso-todo-update -f   |   docker compose -f $DIR/compose.yaml logs -f"
