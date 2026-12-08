@@ -1,0 +1,9 @@
+[Unit]
+Description=Update loco-turso-todo to the latest image
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/loco-turso-todo/update.sh

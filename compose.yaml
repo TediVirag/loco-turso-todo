@@ -1,0 +1,21 @@
+services:
+  app:
+    build: .
+    image: myapp
+    ports:
+      - "5150:5150"
+    # TURSO_DATABASE_URL, TURSO_AUTH_TOKEN and JWT_SECRET come from .env
+    env_file: .env
+    environment:
+      HOST: ${HOST:-http://localhost:5150}
+      # Production config requires mailer settings. Placeholders are fine
+      # until you send real email (password reset, welcome mails).
+      MAILER_HOST: ${MAILER_HOST:-localhost}
+      MAILER_USER: ${MAILER_USER:-unused}
+      MAILER_PASSWORD: ${MAILER_PASSWORD:-unused}
+    volumes:
+      - app-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  app-data:

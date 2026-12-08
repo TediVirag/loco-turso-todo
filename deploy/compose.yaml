@@ -1,0 +1,19 @@
+# Runs the published image on the VM. Installed to /opt/loco-turso-todo.
+services:
+  app:
+    image: ghcr.io/tedivirag/loco-turso-todo:latest
+    ports:
+      - "5150:5150"
+    # TURSO_DATABASE_URL, TURSO_AUTH_TOKEN, JWT_SECRET (and optionally HOST, MAILER_*)
+    env_file: .env
+    environment:
+      HOST: ${HOST:-http://localhost:5150}
+      MAILER_HOST: ${MAILER_HOST:-localhost}
+      MAILER_USER: ${MAILER_USER:-unused}
+      MAILER_PASSWORD: ${MAILER_PASSWORD:-unused}
+    volumes:
+      - app-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  app-data:
