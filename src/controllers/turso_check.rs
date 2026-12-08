@@ -11,7 +11,11 @@ async fn ping(Extension(turso): Extension<Turso>) -> Result<Response> {
         .query("SELECT sqlite_version()", ())
         .await
         .map_err(|e| Error::string(&e.to_string()))?;
-    let version: String = match rows.next().await.map_err(|e| Error::string(&e.to_string()))? {
+    let version: String = match rows
+        .next()
+        .await
+        .map_err(|e| Error::string(&e.to_string()))?
+    {
         Some(row) => row.get(0).map_err(|e| Error::string(&e.to_string()))?,
         None => String::new(),
     };

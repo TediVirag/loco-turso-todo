@@ -1,8 +1,8 @@
 //! Turso connection (remote, over HTTPS).
 //!
-//! Use this connection (not SeaORM's `ctx.db`) for data that must live in Turso.
+//! Use this connection (not `SeaORM`'s `ctx.db`) for data that must live in Turso.
 //!
-//! Why not an embedded replica: libsql's replica mode bundles its own SQLite,
+//! Why not an embedded replica: `libsql`'s replica mode bundles its own SQLite,
 //! which clashes at link time with the SQLite that SeaORM/sqlx bundles
 //! ("duplicate symbol: sqlite3_..."). Remote mode has no C code, so both coexist.
 
@@ -12,9 +12,10 @@ use async_trait::async_trait;
 use axum::{Extension, Router as AxumRouter};
 use loco_rs::{
     app::{AppContext, Initializer},
+    environment::Environment,
     Error, Result,
 };
-use tracing::info;
+use tracing::{info, warn};
 
 /// Shared handle to the Turso database. Clone it freely.
 #[derive(Clone)]
@@ -22,6 +23,9 @@ pub struct Turso(pub Arc<libsql::Database>);
 
 impl Turso {
     /// A new connection for running queries.
+    ///
+    /// # Errors
+    /// Fails if the connection to Turso cannot be opened.
     pub fn conn(&self) -> Result<libsql::Connection> {
         self.0.connect().map_err(|e| Error::string(&e.to_string()))
     }
@@ -40,6 +44,13 @@ impl Initializer for TursoInitializer {
     }
 
     async fn after_routes(&self, router: AxumRouter, ctx: &AppContext) -> Result<AxumRouter> {
+        // Tests (e.g. in GitHub Actions) run without Turso credentials:
+        // skip the connection there instead of failing to boot.
+        if ctx.environment == Environment::Test && std::env::var("TURSO_DATABASE_URL").is_err() {
+            warn!("TURSO_DATABASE_URL not set: Turso is disabled in this test run");
+            return Ok(router);
+        }
+
         let url = env("TURSO_DATABASE_URL")?;
         let token = env("TURSO_AUTH_TOKEN")?;
 

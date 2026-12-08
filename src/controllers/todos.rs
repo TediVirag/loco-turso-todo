@@ -42,6 +42,8 @@ fn clean_title(raw: &str) -> Option<&str> {
     (!title.is_empty() && title.chars().count() <= MAX_TITLE_LEN).then_some(title)
 }
 
+// Takes the error by value so it can be passed straight to `map_err`.
+#[allow(clippy::needless_pass_by_value)]
 fn db_err(e: libsql::Error) -> Error {
     Error::string(&e.to_string())
 }
@@ -54,7 +56,10 @@ async fn index(
 ) -> Result<Response> {
     let conn = turso.conn()?;
     let mut rows = conn
-        .query("SELECT id, title, created_at FROM todo ORDER BY id DESC", ())
+        .query(
+            "SELECT id, title, created_at FROM todo ORDER BY id DESC",
+            (),
+        )
         .await
         .map_err(db_err)?;
 
@@ -67,7 +72,11 @@ async fn index(
         });
     }
 
-    format::render().view(&v, "todos/index.html", data!({ "todos": todos, "editing": params.edit }))
+    format::render().view(
+        &v,
+        "todos/index.html",
+        data!({ "todos": todos, "editing": params.edit }),
+    )
 }
 
 #[debug_handler]
